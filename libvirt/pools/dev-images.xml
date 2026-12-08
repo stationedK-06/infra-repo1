@@ -1,0 +1,18 @@
+<pool type='dir'>
+  <name>dev-images</name>
+  <uuid>f7a7620b-90c8-4e89-a6d8-8f978b310732</uuid>
+  <capacity unit='bytes'>315926315008</capacity>
+  <allocation unit='bytes'>1881264128</allocation>
+  <available unit='bytes'>314045050880</available>
+  <source>
+  </source>
+  <target>
+    <path>/var/lib/libvirt/dev-images</path>
+    <permissions>
+      <mode>0755</mode>
+      <owner>0</owner>
+      <group>0</group>
+    </permissions>
+  </target>
+</pool>
+

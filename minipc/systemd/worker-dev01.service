@@ -1,0 +1,25 @@
+[Unit]
+Description=Development Virtual Machine dev01
+
+Requires=libvirtd.service worker-dev-firewall.service
+After=libvirtd.service worker-dev-firewall.service
+Before=libvirt-guests.service
+
+RequiresMountsFor=/var/lib/libvirt/dev-images
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+
+ExecStartPre=/usr/bin/mountpoint -q /var/lib/libvirt/dev-images
+ExecStartPre=/usr/bin/findmnt --mountpoint /var/lib/libvirt/dev-images --source /dev/mapper/ubuntu--vg-dev--lv
+ExecStartPre=/usr/sbin/nft list table inet worker_dev_guard
+
+ExecStartPre=/bin/sh -ec 'virsh -c qemu:///system pool-list --name | grep -Fxq dev-images || virsh -c qemu:///system pool-start dev-images'
+
+ExecStartPre=/bin/sh -ec 'virsh -c qemu:///system net-list --name | grep -Fxq development || virsh -c qemu:///system net-start development'
+
+ExecStart=/bin/sh -ec 'virsh -c qemu:///system list --name | grep -Fxq dev01 || virsh -c qemu:///system start dev01'
+
+[Install]
+WantedBy=multi-user.target

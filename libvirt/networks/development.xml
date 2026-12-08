@@ -1,0 +1,14 @@
+<network>
+  <name>development</name>
+  <uuid>9ff0cc7c-7518-4c20-9bcc-bbae711488bb</uuid>
+  <forward mode='nat'/>
+  <bridge name='virbr-dev' stp='on' delay='0'/>
+  <mac address='52:54:00:ce:b6:06'/>
+  <ip address='10.10.10.1' netmask='255.255.255.0'>
+    <dhcp>
+      <range start='10.10.10.100' end='10.10.10.199'/>
+      <host mac='52:54:00:5a:db:71' name='dev01' ip='10.10.10.178'/>
+    </dhcp>
+  </ip>
+</network>
+

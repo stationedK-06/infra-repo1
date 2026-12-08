@@ -1,0 +1,28 @@
+# /etc/systemd/system/worker01-ssh-proxy.service on the Droplet
+# Local SSH proxy so Coolify (running in a container on the Droplet) can
+# reach worker01 through the Cloudflare Tunnel — raw TCP doesn't pass
+# through Cloudflare's edge directly, so this bridges the gap.
+# Fill in <YOUR_DOMAIN>. See docs/coolify-multi-server-setup.md.
+#
+# IMPORTANT: bind to 0.0.0.0, not 127.0.0.1 — Coolify runs inside a
+# Docker container, so "localhost" from its perspective is the
+# container's own namespace, not the Droplet host's. This proxy needs to
+# be reachable from Coolify's Docker bridge network.
+#
+# After enabling, restrict access via ufw to just the Docker bridge
+# subnet (find it with `docker network inspect coolify | grep Gateway`):
+#   sudo ufw allow from <bridge subnet, e.g. 10.0.1.0/24> to any port 2222
+
+[Unit]
+Description=Cloudflare Access SSH proxy to worker01
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/cloudflared access ssh --hostname ssh.<YOUR_DOMAIN> --url 0.0.0.0:2222
+Restart=always
+RestartSec=5
+User=root
+
+[Install]
+WantedBy=multi-user.target

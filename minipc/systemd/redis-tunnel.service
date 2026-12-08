@@ -1,0 +1,19 @@
+# /etc/systemd/system/redis-tunnel.service on worker01
+# Keeps a local TCP proxy (localhost:16379) to the Droplet's Redis alive
+# via cloudflared access tcp. Required because raw TCP isn't passed
+# through Cloudflare's edge without this client-side proxy.
+# Fill in <YOUR_DOMAIN>.
+
+[Unit]
+Description=Cloudflare Access TCP tunnel to Droplet Redis
+After=network-online.target cloudflared.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/cloudflared access tcp --hostname redis.<YOUR_DOMAIN> --url localhost:16379
+Restart=always
+RestartSec=5
+User=joohan
+
+[Install]
+WantedBy=multi-user.target

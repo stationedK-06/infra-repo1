@@ -1,0 +1,9 @@
+# Append to ~/.ssh/config on the MacBook.
+# Shared automatically by ssh, VS Code Remote-SSH, Claude Cowork, and
+# Codex (Settings > Connections > SSH) — see docs/ssh-config.md.
+# Fill in <YOUR_DOMAIN>.
+
+Host worker01
+    HostName ssh.<YOUR_DOMAIN>
+    User joohan
+    IdentityFile ~/.ssh/id_ed25519

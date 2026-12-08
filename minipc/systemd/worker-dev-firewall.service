@@ -1,0 +1,13 @@
+[Unit]
+Description=Development VM Network Security Policy
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /etc/worker-firewall/development.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+

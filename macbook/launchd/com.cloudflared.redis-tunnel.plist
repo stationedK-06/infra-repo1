@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ~/Library/LaunchAgents/com.cloudflared.redis-tunnel.plist on the MacBook
+     Keeps a persistent local proxy (localhost:16379) to the Droplet's Redis.
+     Fill in <YOUR_DOMAIN> and confirm the cloudflared path with `which cloudflared`
+     (Apple Silicon: /opt/homebrew/bin/cloudflared, Intel: /usr/local/bin/cloudflared).
+
+     Load with:
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.cloudflared.redis-tunnel.plist
+     Restart with:
+       launchctl kickstart -k gui/$(id -u)/com.cloudflared.redis-tunnel
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.cloudflared.redis-tunnel</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/cloudflared</string>
+        <string>access</string>
+        <string>tcp</string>
+        <string>--hostname</string>
+        <string>redis.<YOUR_DOMAIN></string>
+        <string>--url</string>
+        <string>localhost:16379</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/tmp/cloudflared-redis-tunnel.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/cloudflared-redis-tunnel-error.log</string>
+</dict>
+</plist>

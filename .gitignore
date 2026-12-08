@@ -1,0 +1,32 @@
+# Virtual machine images
+/images/*
+*.qcow2
+*.img
+*.iso
+
+# Credentials
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Pending security review
+/docs/secrets.md
+/minipc/netplan/00-installer-config.yaml
+/minipc/cloudflared/config.yml
+/droplet/cloudflared/config.yml
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Temporary files
+*.bak
+*.swp
+
+
+

@@ -1,0 +1,21 @@
+#cloud-config
+
+hostname: dev01
+
+users:
+  - name: joohan
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINHWqbMiMTatrW4v4c4LhN3iIP/6DOux5LzbVm3L9jNs gan0809jh@gmail.com
+
+disable_root: true
+ssh_pwauth: false
+
+growpart:
+  mode: auto
+  devices: ['/']
+
+resize_rootfs: true

@@ -1,0 +1,23 @@
+# /etc/systemd/system/rq-dashboard.service on worker01
+# Fill in <REDIS_PASSWORD>. Exposed externally ONLY via
+# dashboard.<YOUR_DOMAIN> (Cloudflare Tunnel + Access) — see
+# minipc/cloudflared/config.yml and docs/security-scan-findings.md.
+#
+# IMPORTANT: --bind 127.0.0.1 is required. Without it, rq-dashboard
+# listens on 0.0.0.0 and is reachable directly from anything on the same
+# local network (e.g. CMU-SECURE), bypassing the Cloudflare Access policy
+# that's supposed to gate this dashboard. This was an actual finding from
+# a security scan of this infra — see docs/security-scan-findings.md.
+
+[Unit]
+Description=RQ Dashboard
+After=network.target redis-tunnel.service
+
+[Service]
+ExecStart=/home/joohan/.local/bin/rq-dashboard --bind 127.0.0.1 --redis-url redis://:<REDIS_PASSWORD>@localhost:16379
+Restart=always
+RestartSec=5
+User=joohan
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,47 @@
+destroy table inet worker_dev_guard
+table inet worker_dev_guard {
+
+    chain input {
+        type filter hook input priority -5;
+        policy accept;
+
+        iifname "virbr-dev" ct direction reply \
+            ct state established,related counter accept
+
+        iifname "virbr-dev" udp sport 68 \
+            udp dport 67 counter accept
+
+        iifname "virbr-dev" ip daddr 10.10.10.1 \
+            udp dport 53 counter accept
+
+        iifname "virbr-dev" ip daddr 10.10.10.1 \
+            tcp dport 53 counter accept
+
+        iifname "virbr-dev" counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority -5;
+        policy accept;
+
+        iifname "virbr-dev" ip saddr != 10.10.10.0/24 \
+            counter drop
+
+        iifname "virbr-dev" ip daddr {
+            10.0.0.0/8,
+            172.16.0.0/12,
+            192.168.0.0/16,
+            169.254.0.0/16
+        } counter drop
+
+        iifname "virbr-dev" oifname "wlo1" \
+            ip saddr 10.10.10.0/24 counter accept
+
+        iifname "virbr-dev" counter drop
+
+        oifname "virbr-dev" ct state established,related \
+            counter accept
+
+        oifname "virbr-dev" counter drop
+    }
+}
