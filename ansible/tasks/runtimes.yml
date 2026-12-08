@@ -40,6 +40,7 @@
           node = "24"
           bun = "1"
           uv = "0"
+          rust = "stable"
 
     - name: Check missing runtimes
       ansible.builtin.command:
