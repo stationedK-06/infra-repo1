@@ -1,0 +1,10 @@
+---
+dev_vm:
+  name: dev01
+  vcpus: 8
+  memory_mib: 12288
+  disk_size_gib: 200
+  disk_path: /var/lib/libvirt/dev-images/dev01.qcow2
+  network: development
+  osinfo: ubuntu24.04
+  autostart: false

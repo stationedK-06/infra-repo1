@@ -1,0 +1,12 @@
+---
+- name: Configure hypervisors
+  hosts: hypervisors
+  become: true
+
+  roles:
+    - common
+    - storage
+    - libvirt
+    - firewall
+    - virtual_machines
+    - lifecycle

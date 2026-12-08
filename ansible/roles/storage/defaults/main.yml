@@ -1,0 +1,7 @@
+---
+dev_storage_vg: ubuntu-vg
+dev_storage_lv: dev-lv
+dev_storage_size: 300g
+dev_storage_device: /dev/mapper/ubuntu--vg-dev--lv
+dev_storage_mount: /var/lib/libvirt/dev-images
+dev_storage_fstype: ext4

@@ -1,0 +1,57 @@
+---
+
+- name: Check whether development LV exists
+  ansible.builtin.stat:
+    path: "{{ dev_storage_device }}"
+    follow: true
+  register: dev_lv
+
+- name: Bootstrap missing development storage
+  ansible.builtin.include_tasks: bootstrap.yml
+  when: not dev_lv.stat.exists
+
+- name: Verify existing storage mount
+  ansible.builtin.command:
+    argv:
+      - findmnt
+      - --mountpoint
+      - "{{ dev_storage_mount }}"
+      - --source
+      - "{{ dev_storage_device }}"
+      - --types
+      - "{{ dev_storage_fstype }}"
+  changed_when: false
+  check_mode: false
+
+- name: Ensure logical volume capacity
+  community.general.lvol:
+    vg: "{{ dev_storage_vg }}"
+    lv: "{{ dev_storage_lv }}"
+    size: "{{ dev_storage_size }}"
+    state: present
+    shrink: false
+    force: false
+    resizefs: true
+
+- name: Get filesystem UUID
+  ansible.builtin.command:
+    argv:
+      - blkid
+      - -s
+      - UUID
+      - -o
+      - value
+      - "{{ dev_storage_device }}"
+  register: dev_storage_uuid
+  changed_when: false
+  check_mode: false
+
+- name: Ensure persistent mount configuration
+  ansible.posix.mount:
+    path: "{{ dev_storage_mount }}"
+    src: "UUID={{ dev_storage_uuid.stdout }}"
+    fstype: "{{ dev_storage_fstype }}"
+    opts: defaults
+    dump: "0"
+    passno: "2"
+    state: present

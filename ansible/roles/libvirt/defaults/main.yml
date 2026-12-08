@@ -1,0 +1,11 @@
+---
+libvirt_packages:
+  - qemu-system-x86
+  - libvirt-daemon-system
+  - libvirt-clients
+  - virt-install
+  - python3-libvirt
+  - python3-lxml
+
+libvirt_uri: qemu:///system
+libvirt_service: libvirtd

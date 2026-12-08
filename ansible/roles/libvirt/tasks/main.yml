@@ -1,0 +1,42 @@
+---
+- name: Install virtualization packages
+  ansible.builtin.apt:
+    name: "{{ libvirt_packages }}"
+    state: present
+
+- name: Ensure libvirt daemon is enabled
+  ansible.builtin.systemd_service:
+    name: "{{ libvirt_service }}"
+    enabled: true
+    state: started
+
+- name: Verify KVM device
+  ansible.builtin.stat:
+    path: /dev/kvm
+  register: kvm_device
+
+- name: Require hardware virtualization
+  ansible.builtin.assert:
+    that:
+      - kvm_device.stat.exists
+      - kvm_device.stat.ischr
+    fail_msg: "KVM device is unavailable."
+
+- name: Verify libvirt connection
+  ansible.builtin.command:
+    argv:
+      - virsh
+      - --connect
+      - "{{ libvirt_uri }}"
+      - list
+      - --all
+  register: libvirt_domains
+  changed_when: false
+  check_mode: false
+
+- name: Display existing virtual machines
+  ansible.builtin.debug:
+    var: libvirt_domains.stdout_lines
+
+- name: Configure libvirt resources
+  ansible.builtin.import_tasks: resources.yml

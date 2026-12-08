@@ -1,0 +1,20 @@
+---
+- name: Ensure development storage pool exists
+  community.libvirt.virt_pool:
+    name: dev-images
+    uri: "{{ libvirt_uri }}"
+    state: present
+    xml: "{{ lookup('file', playbook_dir + '/../libvirt/pools/dev-images.xml') }}"
+
+- name: Disable storage pool autostart
+  community.libvirt.virt_pool:
+    name: dev-images
+    uri: "{{ libvirt_uri }}"
+    autostart: false
+
+- name: Ensure development network exists
+  community.libvirt.virt_net:
+    name: development
+    uri: "{{ libvirt_uri }}"
+    state: present
+    xml: "{{ lookup('file', playbook_dir + '/../libvirt/networks/development.xml') }}"

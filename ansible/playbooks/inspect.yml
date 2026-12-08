@@ -1,0 +1,24 @@
+---
+- name: Inspect hypervisor infrastructure
+  hosts: hypervisors
+  gather_facts: true
+
+  tasks:
+    - name: Display system information
+      ansible.builtin.debug:
+        msg:
+          - "Hostname: {{ ansible_facts['hostname'] }}"
+          - "OS: {{ ansible_facts['distribution'] }}"
+          - "Version: {{ ansible_facts['distribution_version'] }}"
+          - "CPU threads: {{ ansible_facts['processor_vcpus'] }}"
+          - "Memory: {{ ansible_facts['memtotal_mb'] }} MB"
+
+    - name: Inspect block devices
+      ansible.builtin.command:
+        cmd: lsblk
+      register: storage_info
+      changed_when: false
+
+    - name: Display block devices
+      ansible.builtin.debug:
+        var: storage_info.stdout_lines

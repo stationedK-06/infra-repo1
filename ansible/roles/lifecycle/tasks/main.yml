@@ -1,0 +1,43 @@
+---
+- name: Disable automatic guest restoration
+  ansible.builtin.lineinfile:
+    path: /etc/default/libvirt-guests
+    regexp: '^ON_BOOT='
+    line: 'ON_BOOT=ignore'
+
+- name: Deploy lifecycle systemd units
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../minipc/systemd/{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  loop:
+    - worker-dev-firewall.service
+    - worker-dev01.service
+  register: lifecycle_units
+
+- name: Verify systemd units
+  ansible.builtin.command:
+    cmd: >
+      systemd-analyze verify
+      /etc/systemd/system/worker-dev-firewall.service
+      /etc/systemd/system/worker-dev01.service
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Reload systemd configuration
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when:
+    - lifecycle_units.changed
+    - not ansible_check_mode
+
+- name: Enable infrastructure services
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+  loop:
+    - worker-dev-firewall.service
+    - worker-dev01.service

@@ -1,0 +1,23 @@
+---
+- name: Discover existing virtual machines
+  ansible.builtin.command:
+    cmd: virsh -c qemu:///system list --all --name
+  register: existing_vms
+  changed_when: false
+  check_mode: false
+
+- name: Inspect VM disk
+  ansible.builtin.stat:
+    path: "{{ dev_vm.disk_path }}"
+  register: vm_disk
+
+- name: Verify existing VM disk
+  ansible.builtin.assert:
+    that:
+      - vm_disk.stat.exists
+      - vm_disk.stat.isreg | default(false)
+  when: dev_vm.name in existing_vms.stdout_lines
+
+- name: Bootstrap missing virtual machine
+  ansible.builtin.include_tasks: bootstrap.yml
+  when: dev_vm.name not in existing_vms.stdout_lines

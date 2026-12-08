@@ -1,0 +1,49 @@
+---
+- name: Verify infrastructure health
+  hosts: hypervisors
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Verify storage mount
+      ansible.builtin.command:
+        cmd: findmnt --mountpoint /var/lib/libvirt/dev-images --source /dev/mapper/ubuntu--vg-dev--lv --types ext4
+      changed_when: false
+
+    - name: Verify infrastructure services
+      ansible.builtin.command:
+        cmd: "systemctl is-active {{ item }}"
+      loop:
+        - libvirtd.service
+        - worker-dev-firewall.service
+        - worker-dev01.service
+      changed_when: false
+
+    - name: Verify boot persistence
+      ansible.builtin.command:
+        cmd: "systemctl is-enabled {{ item }}"
+      loop:
+        - worker-dev-firewall.service
+        - worker-dev01.service
+      changed_when: false
+
+    - name: Verify live firewall table
+      ansible.builtin.command:
+        cmd: nft list table inet worker_dev_guard
+      changed_when: false
+
+    - name: Verify libvirt resources
+      ansible.builtin.command:
+        cmd: "{{ item.command }}"
+      register: probe
+      changed_when: false
+      failed_when: >
+        probe.rc != 0 or
+        item.expected not in probe.stdout_lines
+      loop:
+        - command: virsh -c qemu:///system pool-list --name
+          expected: dev-images
+        - command: virsh -c qemu:///system net-list --name
+          expected: development
+        - command: virsh -c qemu:///system list --name
+          expected: dev01

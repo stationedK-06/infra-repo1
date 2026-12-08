@@ -1,0 +1,50 @@
+---
+- name: Require explicit storage bootstrap permission
+  ansible.builtin.assert:
+    that:
+      - dev_storage_bootstrap | default(false) | bool
+      - not ansible_check_mode
+    fail_msg: "New storage creation requires explicit approval."
+
+- name: Check target mount directory
+  ansible.builtin.stat:
+    path: "{{ dev_storage_mount }}"
+  register: mount_dir
+
+- name: Refuse existing mount directory during bootstrap
+  ansible.builtin.assert:
+    that:
+      - not mount_dir.stat.exists
+
+- name: Create development logical volume
+  community.general.lvol:
+    vg: "{{ dev_storage_vg }}"
+    lv: "{{ dev_storage_lv }}"
+    size: "{{ dev_storage_size }}"
+    state: present
+    shrink: false
+    force: false
+  register: new_lv
+
+- name: Create filesystem on newly created volume
+  community.general.filesystem:
+    dev: "{{ dev_storage_device }}"
+    fstype: "{{ dev_storage_fstype }}"
+    force: false
+  when: new_lv.changed
+
+- name: Read filesystem UUID
+  ansible.builtin.command:
+    cmd: "blkid -s UUID -o value {{ dev_storage_device }}"
+  register: new_uuid
+  changed_when: false
+
+- name: Mount development storage
+  ansible.posix.mount:
+    path: "{{ dev_storage_mount }}"
+    src: "UUID={{ new_uuid.stdout }}"
+    fstype: "{{ dev_storage_fstype }}"
+    opts: defaults
+    dump: "0"
+    passno: "2"
+    state: mounted

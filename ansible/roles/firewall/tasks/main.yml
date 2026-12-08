@@ -1,0 +1,24 @@
+---
+- name: Ensure nftables is installed
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+
+- name: Create firewall configuration directory
+  ansible.builtin.file:
+    path: /etc/worker-firewall
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy development firewall policy
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../firewall/development.nft"
+    dest: /etc/worker-firewall/development.nft
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "/usr/sbin/nft -c -f %s"
+    backup: true
+
