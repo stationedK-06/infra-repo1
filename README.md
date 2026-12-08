@@ -1,1 +1,1 @@
-Devops for Devops Course's Devops Assignment and Devops Works
+Devops for Devops Course's Devops Assignments and Devops Works
