@@ -30,3 +30,7 @@ __pycache__/
 
 
 
+
+# Docs not ready for public (work in progress)
+/docs/
+/README.md
