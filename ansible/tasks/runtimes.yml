@@ -1,0 +1,66 @@
+---
+- name: Configure development runtimes
+  become: false
+  block:
+    - name: Create runtime configuration directories
+      ansible.builtin.file:
+        path: "/home/{{ ansible_user }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - .local/bin
+        - .config/mise
+
+    - name: Check mise installation
+      ansible.builtin.stat:
+        path: "/home/{{ ansible_user }}/.local/bin/mise"
+      register: mise_binary
+
+    - name: Download mise installer
+      ansible.builtin.get_url:
+        url: https://mise.run
+        dest: "/home/{{ ansible_user }}/.local/bin/mise-install.sh"
+        mode: "0700"
+      when:
+        - not mise_binary.stat.exists
+        - not ansible_check_mode
+
+    - name: Install mise
+      ansible.builtin.command:
+        cmd: "bash /home/{{ ansible_user }}/.local/bin/mise-install.sh"
+        creates: "/home/{{ ansible_user }}/.local/bin/mise"
+      when: not ansible_check_mode
+
+    - name: Define runtime versions
+      ansible.builtin.copy:
+        dest: "/home/{{ ansible_user }}/.config/mise/config.toml"
+        mode: "0644"
+        content: |
+          [tools]
+          node = "24"
+          bun = "1"
+          uv = "0"
+
+    - name: Check missing runtimes
+      ansible.builtin.command:
+        cmd: "/home/{{ ansible_user }}/.local/bin/mise ls --missing --no-header"
+        chdir: "/home/{{ ansible_user }}"
+      register: missing_runtimes
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: Install missing runtimes
+      ansible.builtin.command:
+        cmd: "/home/{{ ansible_user }}/.local/bin/mise install"
+        chdir: "/home/{{ ansible_user }}"
+      when:
+        - not ansible_check_mode
+        - missing_runtimes.stdout | trim | length > 0
+
+    - name: Activate mise in Bash
+      ansible.builtin.blockinfile:
+        path: "/home/{{ ansible_user }}/.bashrc"
+        marker: "# {mark} ANSIBLE MISE"
+        block: |
+          export PATH="$HOME/.local/bin:$PATH"
+          eval "$(mise activate bash)"

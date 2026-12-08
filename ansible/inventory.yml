@@ -1,8 +1,16 @@
+---
 all:
   children:
     hypervisors:
       hosts:
         worker01:
           ansible_host: worker01
+          ansible_user: joohan
+          ansible_python_interpreter: /usr/bin/python3
+
+    development_guests:
+      hosts:
+        dev01:
+          ansible_host: dev01
           ansible_user: joohan
           ansible_python_interpreter: /usr/bin/python3
